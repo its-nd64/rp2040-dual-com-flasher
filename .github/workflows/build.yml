@@ -1,0 +1,27 @@
+name: Build RP2040 Dual Bridge UF2
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
+      - run: |
+          git clone --depth 1 --branch 2.1.1 https://github.com ${{ runner.temp }}/pico-sdk
+          git -C ${{ runner.temp }}/pico-sdk submodule update --init --depth 1 lib/tinyusb
+      - env:
+          PICO_SDK_PATH: ${{ runner.temp }}/pico-sdk
+        run: |
+          mkdir build && cd build
+          cmake ..
+          make -j$(nproc)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dual_esp_bridge_uf2
+          path: build/dual_esp_bridge.uf2
