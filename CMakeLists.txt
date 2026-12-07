@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.13)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(dual_esp_bridge C CXX ASM)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+pico_sdk_init()
+
+add_executable(dual_esp_bridge main.cpp usb_descriptors.cpp)
+target_include_directories(dual_esp_bridge PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+target_link_libraries(dual_esp_bridge pico_stdlib pico_unique_id hardware_uart hardware_irq tinyusb_device tinyusb_board)
+pico_add_extra_outputs(dual_esp_bridge)
