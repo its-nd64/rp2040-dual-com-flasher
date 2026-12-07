@@ -12,9 +12,10 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
-      - run: |
-          REPO="raspberrypi/pico-sdk"
-          git clone --depth 1 --branch 2.1.1 "https://github.com{REPO}.git" ${{ runner.temp }}/pico-sdk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh repo clone raspberrypi/pico-sdk ${{ runner.temp }}/pico-sdk -- --depth 1 --branch 2.1.1
           git -C ${{ runner.temp }}/pico-sdk submodule update --init --depth 1 lib/tinyusb
       - env:
           PICO_SDK_PATH: ${{ runner.temp }}/pico-sdk
