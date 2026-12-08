@@ -27,6 +27,10 @@ struct BridgePort {
     uart_inst_t *uart;
     uint en_pin;
     uint io0_pin;
+    uint32_t baud{115200};
+    uint data_bits{8};
+    uint stop_bits{1};
+    uart_parity_t parity{UART_PARITY_NONE};
     std::array<uint8_t, 2048> rx_buf{};
     volatile uint16_t rx_head{0};
     volatile uint16_t rx_tail{0};
@@ -156,8 +160,20 @@ extern "C" void tud_cdc_line_coding_cb(uint8_t itf, cdc_line_coding_t const *cod
     const uint stop_bits = (coding->stop_bits == 2) ? 2 : 1;
     const uint data_bits = std::clamp<uint>(coding->data_bits, 5, 8);
 
-    uart_set_baudrate(p.uart, coding->bit_rate);
-    uart_set_format(p.uart, data_bits, stop_bits, parity);
+    if (coding->bit_rate == p.baud && data_bits == p.data_bits &&
+        stop_bits == p.stop_bits && parity == p.parity) {
+        return;
+    }
+
+    if (coding->bit_rate != p.baud) uart_set_baudrate(p.uart, coding->bit_rate);
+    if (data_bits != p.data_bits || stop_bits != p.stop_bits || parity != p.parity) {
+        uart_set_format(p.uart, data_bits, stop_bits, parity);
+    }
+
+    p.baud = coding->bit_rate;
+    p.data_bits = data_bits;
+    p.stop_bits = stop_bits;
+    p.parity = parity;
 }
 
 int main() {
